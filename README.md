@@ -23,6 +23,22 @@ python -m visualizer.server
 
 Then open [http://127.0.0.1:8765](http://127.0.0.1:8765). The server uses only the Python standard library and NumPy; the frontend is served directly, with no JavaScript build step.
 
+## Transformer Mathematics Course
+
+Open [Transformer Mathematics](http://127.0.0.1:8765/math/index.html) from the lab's
+**Transformer Math Course** link. The 13 chapters use fixed teaching weights and browser
+calculations to explain embeddings, positional encoding, attention, normalization,
+FFNs, loss, gradients, sampling, and KV cache size. The course links to the
+Transformer and Training views for end-to-end text generation and model training.
+
+English is the default in the course and lab. Choose **简体中文** in the
+language menu to display either page in Simplified Chinese. The same browser
+preference applies to both pages.
+
+The course can be served statically from `visualizer/static/`, including the
+shared `core/language.js` module. The lab links require the MiniANN Python
+server to run model experiments.
+
 ## Progressive Learning Path
 
 This project is designed to grow from simple to complex. The early code favors small, explicit implementations that are easy to inspect and reason about. Later improvements can build on that foundation by adding richer training loops, better visualization, more model components, and eventually more realistic Transformer features.
@@ -43,9 +59,9 @@ In other words, the repository is not meant to appear fully polished all at once
 
 | View | What you can inspect |
 | --- | --- |
-| Classic ANN | XOR inputs, neuron activations, the decision boundary, MSE gradients, layer-by-layer backpropagation, and a real Adam parameter update |
-| Transformer | Tokenization, tensor shapes, causal masks, attention matrices, next-token probabilities, training loss, and generated text |
-| Diffusion | Synthetic inspection patterns, forward noising, denoiser training loss, and the reverse sampling trajectory |
+| XOR MLP | XOR inputs, neuron activations, the decision boundary, MSE gradients, layer-by-layer backpropagation, and a real Adam parameter update |
+| Decoder-only Transformer | Tokenization, tensor shapes, causal masks, attention matrices, next-token probabilities, training loss, and generated text |
+| Image Diffusion | Synthetic inspection patterns, forward noising, denoiser training loss, and the reverse sampling trajectory |
 
 Training and sampling happen in the local Python process. The browser calls small JSON endpoints exposed by `visualizer/server.py`, so every displayed value comes from the same NumPy implementation used by the tests and examples.
 
@@ -331,7 +347,7 @@ Use `temperature=0.0` for greedy decoding.
 
 ## Debug And Visualization
 
-The **Classic ANN** tab is organized around the full mathematical training chain described above. The Transformer and Diffusion tabs expose their corresponding internal states and training behavior. See [Quick Start](#quick-start) for the launch command.
+The **XOR MLP** view is organized around the full mathematical training chain described above. The Transformer and Diffusion tabs expose their corresponding internal states and training behavior. See [Quick Start](#quick-start) for the launch command.
 
 Call:
 

@@ -1,13 +1,14 @@
+import { t } from "../core/language.js";
 import { escapeHtml, fmtShape, formatMaybe } from "../core/format.js";
 
 export function renderANN(els, snapshot) {
   const ann = snapshot.ann;
   if (!ann) return;
-  els.annSummary.textContent = `step ${ann.step} | loss ${ann.loss.toFixed(4)} | params ${ann.parameterCount}`;
+  els.annSummary.textContent = t(`step ${ann.step} | loss ${ann.loss.toFixed(4)} | params ${ann.parameterCount}`, `步数 ${ann.step} | 损失 ${ann.loss.toFixed(4)} | 参数量 ${ann.parameterCount}`);
   els.annLegend.innerHTML = `
-    <span><i class="legend-swatch class-zero"></i>class 0</span>
+    <span><i class="legend-swatch class-zero"${t("></i>class 0", "></i>类别 0")}</span>
     <span><i class="legend-swatch boundary"></i>p=0.5</span>
-    <span><i class="legend-swatch class-one"></i>class 1</span>
+    <span><i class="legend-swatch class-one"${t("></i>class 1", "></i>类别 1")}</span>
   `;
   renderANNBoundary(els.annCanvas, ann);
   renderANNSampleSelect(els, ann);
@@ -16,7 +17,7 @@ export function renderANN(els, snapshot) {
     .map(
       (item) => `<div class="ann-row">
         <strong>${item.name} ${fmtShape(item.shape)}</strong>
-        <span>mean ${item.mean.toFixed(3)} | std ${item.std.toFixed(3)} | range ${item.min.toFixed(3)}..${item.max.toFixed(3)}</span>
+        ${t("<span>mean ", "<span>均值 ")}${item.mean.toFixed(3)}${t(" | std ", " | 标准差 ")}${item.std.toFixed(3)}${t(" | range ", " | 范围 ")}${item.min.toFixed(3)}..${item.max.toFixed(3)}</span>
       </div>`,
     )
     .join("");
@@ -25,7 +26,7 @@ export function renderANN(els, snapshot) {
       const pred = ann.predictions[i];
       return `<div class="ann-row">
         <strong>(${point.x}, ${point.y}) -> ${point.label}</strong>
-        <span>prediction ${pred.toFixed(4)} | class ${pred >= 0.5 ? 1 : 0}</span>
+        ${t("<span>prediction ", "<span>预测 ")}${pred.toFixed(4)}${t(" | class ", " | 类别 ")}${pred >= 0.5 ? 1 : 0}</span>
       </div>`;
     })
     .join("");
@@ -56,75 +57,75 @@ export function renderANNMathJourney(els, ann) {
   const cards = [
     mathCard(
       1,
-      "Input",
-      "A sample enters as a feature vector with its target label.",
+      t("Input", "输入"),
+      t("A sample enters as a feature vector with its target label.", "样本由输入特征向量和目标标签组成。"),
       "x = [x₁, x₂],  y ∈ {0, 1}",
-      `x = ${vector(sample.input)}, y = ${formatNumber(sample.target)} · shape [1 × 2]`,
+      t(`x = ${vector(sample.input)}, y = ${formatNumber(sample.target)} · shape [1 × 2]`, `x = ${vector(sample.input)}, y = ${formatNumber(sample.target)} · 形状 [1 × 2]`),
     ),
     mathCard(
       2,
-      "Weighted sum",
-      "Each neuron multiplies every input by a weight, adds the contributions, then adds its bias.",
+      t("Weighted sum", "加权求和"),
+      t("Each neuron multiplies every input by a weight, adds the contributions, then adds its bias.", "每个神经元将各项输入乘以对应的权重，求和后再加上偏置。"),
       "zⱼ = Σᵢ xᵢwᵢⱼ + bⱼ",
-      `L0 neuron 0: ${firstTerms} + ${formatNumber(firstLayer.bias[0])} = ${formatNumber(firstLayer.z[0])}`,
+      t(`L0 neuron 0: ${firstTerms} + ${formatNumber(firstLayer.bias[0])} = ${formatNumber(firstLayer.z[0])}`, `第 0 层神经元 0：${firstTerms} + ${formatNumber(firstLayer.bias[0])} = ${formatNumber(firstLayer.z[0])}`),
     ),
     mathCard(
       3,
-      "Activation",
-      "Tanh bends the linear result, allowing the network to represent a nonlinear XOR boundary.",
+      t("Activation", "激活"),
+      t("Tanh bends the linear result, allowing the network to represent a nonlinear XOR boundary.", "Tanh 对线性结果做非线性变换，使网络能表示异或的非线性边界。"),
       "aⱼ = tanh(zⱼ)",
       `a₀ = tanh(${formatNumber(firstLayer.z[0])}) = ${formatNumber(firstLayer.activation[0])}`,
     ),
     mathCard(
       4,
-      "Hidden features",
-      "The first hidden vector becomes the next layer's input. A second Linear + Tanh transformation recombines it.",
+      t("Hidden features", "隐藏特征"),
+      t("The first hidden vector becomes the next layer's input. A second Linear + Tanh transformation recombines it.", "第一层隐藏向量进入下一层，由第二组线性变换和 Tanh 重新组合。"),
       "h² = tanh(h¹W² + b²)",
-      `h¹ = ${hiddenVector} → h² = ${secondVector} · each has shape [1 × 8]`,
+      t(`h¹ = ${hiddenVector} → h² = ${secondVector} · each has shape [1 × 8]`, `h¹ = ${hiddenVector} → h² = ${secondVector} · 形状均为 [1 × 8]`),
     ),
     mathCard(
       5,
-      "Output prediction",
-      "The output neuron forms one final weighted sum; Sigmoid converts it to a probability.",
+      t("Output prediction", "输出预测"),
+      t("The output neuron forms one final weighted sum; Sigmoid converts it to a probability.", "输出神经元做最后一次加权求和，由 Sigmoid 将其转换为概率。"),
       "ŷ = σ(z³) = 1 / (1 + e⁻ᶻ³)",
       `z³ = ${outputTerms} + … + b = ${formatNumber(outputLayer.z[0])}; ŷ = ${formatNumber(sample.prediction)}`,
     ),
     mathCard(
       6,
-      "Calculate error",
-      "Mean squared error measures prediction distance. Training minimizes the mean over all four XOR samples.",
+      t("Calculate error", "计算误差"),
+      t("Mean squared error measures prediction distance. Training minimizes the mean over all four XOR samples.", "均方误差度量预测与标签的差距，训练目标是减小四个异或样本的平均误差。"),
       "L = (1/N) Σᵢ(ŷᵢ − yᵢ)²",
-      `sample error = (${formatNumber(sample.prediction)} − ${formatNumber(sample.target)})² = ${formatNumber(sample.sampleSquaredError)}; batch L = ${formatNumber(trace.loss)}`,
+      t(`sample error = (${formatNumber(sample.prediction)} − ${formatNumber(sample.target)})² = ${formatNumber(sample.sampleSquaredError)}; batch L = ${formatNumber(trace.loss)}`, `样本误差 = (${formatNumber(sample.prediction)} − ${formatNumber(sample.target)})² = ${formatNumber(sample.sampleSquaredError)}；批次损失 L = ${formatNumber(trace.loss)}`),
     ),
     mathCard(
       7,
-      "Chain rule",
-      "The loss gradient is multiplied by the local Sigmoid derivative to obtain responsibility at the output logit.",
+      t("Chain rule", "链式法则"),
+      t("The loss gradient is multiplied by the local Sigmoid derivative to obtain responsibility at the output logit.", "将损失梯度乘以 Sigmoid 的局部导数，得到损失对输出 logit 的梯度。"),
       "∂L/∂z³ = (∂L/∂ŷ)(∂ŷ/∂z³)",
       `${formatNumber(sample.dLossDPrediction)} × ${formatNumber(sample.outputActivationDerivative)} = ${formatNumber(sample.dLossDOutputZ)}`,
     ),
     mathCard(
       8,
-      "Backpropagate",
-      "Responsibility moves right-to-left. Every layer computes parameter gradients and passes an input gradient backward.",
+      t("Backpropagate", "反向传播"),
+      t("Responsibility moves right-to-left. Every layer computes parameter gradients and passes an input gradient backward.", "梯度从后向前传递。每一层计算自身的参数梯度，并把输入梯度传给前一层。"),
       "∂L/∂Wˡ = (aˡ⁻¹)ᵀδˡ,  δˡ⁻¹ = (δˡWˡᵀ) ⊙ f′(zˡ⁻¹)",
-      `gradient norms: output ${formatNumber(norm(outputLayer.weightGrad))} → hidden 2 ${formatNumber(norm(secondLayer.weightGrad))} → hidden 1 ${formatNumber(norm(firstLayer.weightGrad))}`,
+      t(`gradient norms: output ${formatNumber(norm(outputLayer.weightGrad))} → hidden 2 ${formatNumber(norm(secondLayer.weightGrad))} → hidden 1 ${formatNumber(norm(firstLayer.weightGrad))}`, `梯度范数：输出层 ${formatNumber(norm(outputLayer.weightGrad))} → 隐藏层 2 ${formatNumber(norm(secondLayer.weightGrad))} → 隐藏层 1 ${formatNumber(norm(firstLayer.weightGrad))}`),
     ),
     mathCard(
       9,
-      "Update parameters",
-      "This lab uses Adam: an adaptive form of gradient descent that tracks gradient moments.",
+      t("Update parameters", "更新参数"),
+      t("This lab uses Adam: an adaptive form of gradient descent that tracks gradient moments.", "实验使用 Adam，根据梯度的一阶和二阶矩估计自适应地更新参数。"),
       "m̂ₜ=mₜ/(1−β₁ᵗ), v̂ₜ=vₜ/(1−β₂ᵗ), θₜ=θₜ₋₁−ηm̂ₜ/(√v̂ₜ+ε)",
       update
         ? `${escapeHtml(update.parameter)}[0,0]: ${formatPrecise(update.oldValue)} ${signed(update.delta)} = ${formatPrecise(update.newValue)}`
-        : `No update yet. Click Train ANN; η = ${trace.optimizer.learningRate}, β₁ = ${trace.optimizer.beta1}, β₂ = ${trace.optimizer.beta2}.`,
+        : t(`No update yet. Click Train ANN; η = ${trace.optimizer.learningRate}, β₁ = ${trace.optimizer.beta1}, β₂ = ${trace.optimizer.beta2}.`, `参数尚未更新。点击「训练神经网络」。η = ${trace.optimizer.learningRate}，β₁ = ${trace.optimizer.beta1}，β₂ = ${trace.optimizer.beta2}。`),
     ),
     mathCard(
       10,
-      "Repeat",
-      "The next iteration runs the same equations with updated parameters. Useful features emerge because updates reduce total loss.",
-      "forward → loss → backward → update → repeat",
-      `current step ${ann.step}; current loss ${formatNumber(trace.loss)}${ann.lossHistory.length ? `; recorded iterations ${ann.lossHistory.length}` : ""}`,
+      t("Repeat", "重复"),
+      t("The next iteration runs the same equations with updated parameters. Useful features emerge because updates reduce total loss.", "下一轮使用更新后的参数重复相同公式。参数更新帮助网络学到能降低损失的特征。"),
+      t("forward → loss → backward → update → repeat", "前向 → 损失 → 反向 → 更新 → 重复"),
+      t(`current step ${ann.step}; current loss ${formatNumber(trace.loss)}${ann.lossHistory.length ? `; recorded iterations ${ann.lossHistory.length}` : ""}`, `当前步数 ${ann.step}；当前损失 ${formatNumber(trace.loss)}${ann.lossHistory.length ? `；已记录迭代 ${ann.lossHistory.length} 次` : ""}`),
     ),
   ];
   els.annMathJourney.innerHTML = cards.join("");
@@ -152,13 +153,13 @@ export function renderANNNeurons(els, ann) {
           </div>`;
         })
         .join("");
-      const grad = neuron.gradZ === null ? "pending" : neuron.gradZ.toExponential(2);
-      const gradBias = neuron.gradBias === null ? "pending" : neuron.gradBias.toExponential(2);
+      const grad = neuron.gradZ === null ? t("pending", "待计算") : neuron.gradZ.toExponential(2);
+      const gradBias = neuron.gradBias === null ? t("pending", "待计算") : neuron.gradBias.toExponential(2);
       return `<div class="neuron-card">
-        <strong>Neuron ${neuron.index}</strong>
+        ${t("<strong>Neuron ", "<strong>神经元 ")}${neuron.index}</strong>
         <div class="neuron-meta">
           z ${neuron.z.toFixed(4)} | a ${neuron.activation.toFixed(4)} | b ${formatMaybe(neuron.bias)}
-          <br />grad z ${grad} | grad b ${gradBias}
+          ${t("<br />grad z ", "<br />z 梯度 ")}${grad}${t(" | grad b ", " | b 梯度 ")}${gradBias}
         </div>
         ${rows}
       </div>`;

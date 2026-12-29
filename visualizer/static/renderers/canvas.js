@@ -1,12 +1,18 @@
+import { t } from "../core/language.js";
 import { displayToken } from "../core/format.js";
 
 export function renderLineChart(svg, values, options) {
+  // Draw in real pixels so the chart fills its panel instead of being letterboxed.
+  const style = getComputedStyle(svg);
+  const width = Math.max(svg.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), 0) || options.width;
+  const height = Math.max(svg.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom), 0) || options.height;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   if (!values.length) {
-    svg.innerHTML = `<text x="24" y="${options.emptyY}" fill="#65717e" font-size="14">${options.emptyMessage}</text>`;
+    svg.innerHTML = `<text x="24" y="${height / 2}" fill="#65717e" font-size="14">${options.emptyMessage}</text>`;
     return;
   }
 
-  const { width, height, pad, stroke } = options;
+  const { pad, stroke } = options;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = Math.max(max - min, 1e-9);
@@ -22,8 +28,8 @@ export function renderLineChart(svg, values, options) {
     <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#d8dee5" />
     <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="#d8dee5" />
     <polyline points="${points}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
-    <text x="${pad}" y="18" fill="#65717e" font-size="12">latest ${values.at(-1).toFixed(4)}</text>
-    <text x="${width - 120}" y="18" fill="#65717e" font-size="12">min ${min.toFixed(4)}</text>
+    <text x="${pad}" y="18" fill="#65717e" font-size="12">${t("latest", "最新")} ${values.at(-1).toFixed(4)}</text>
+    <text x="${width - pad}" y="18" text-anchor="end" fill="#65717e" font-size="12">${t("min", "最小")} ${min.toFixed(4)}</text>
   `;
 }
 
@@ -86,7 +92,9 @@ export function drawMatrix(canvas, matrix, options) {
     ctx.font = "11px ui-monospace, monospace";
     options.labels.forEach((token, i) => {
       const label = displayToken(token);
-      ctx.fillText(label, 8, top + i * cell + cell * 0.62);
+      ctx.textAlign = "right";
+      ctx.fillText(label, left - 8, top + i * cell + cell * 0.62);
+      ctx.textAlign = "left";
       ctx.save();
       ctx.translate(left + i * cell + cell * 0.32, top + size + 38);
       ctx.rotate(-Math.PI / 4);

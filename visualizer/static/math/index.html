@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Work through the linear algebra, probability, calculus, and optimization behind Transformers." data-zh-content="逐步计算 Transformer 所需的线性代数、概率、微积分与优化。">
+<title data-zh-title="Transformer 所需数学 · MiniANN">Transformer Mathematics · MiniANN</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./transformer.css">
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="../index.html?view=transformer"><span aria-hidden="true">∑</span> MiniANN</a>
+  <nav class="site-nav" aria-label="MiniANN">
+    <a href="./index.html" aria-current="page" data-zh="数学课程">Math Course</a>
+    <a href="../index.html?view=transformer" data-zh="模型实验室">Model Lab</a>
+    <label class="language-picker">
+      <span data-zh="语言">Language</span>
+      <select id="language"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select>
+    </label>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Transformer <em data-zh="所需数学">Mathematics</em></h1>
+    <p data-zh="沿着同一个小模型，看 token 怎样变成向量、注意力如何分配权重，以及预测误差怎样更新参数。">Follow one small model from token vectors to attention weights and see how prediction errors update its parameters.</p>
+  </section>
+  <nav class="pipeline" aria-label="Computation path" data-zh-label="计算主线">
+    <a href="#embedding" data-zh="嵌入">Embeddings</a><a href="#position" data-zh="位置">Position</a><a href="#attention" data-zh="注意力">Attention</a><a href="#norm" data-zh="残差与归一化">Residuals and Norm</a><a href="#ffn" data-zh="前馈网络">Feed-forward</a><a href="#loss" data-zh="损失">Loss</a><a href="#gradient" data-zh="梯度">Gradients</a><a href="#generation" data-zh="生成">Generation</a>
+  </nav>
+  <div class="layout">
+    <nav id="chapters" aria-label="Math course" data-zh-label="数学课程"></nav>
+    <section class="lesson" aria-labelledby="lesson-title">
+      <div class="theory">
+        <h2 id="lesson-title"></h2>
+        <p id="intro"></p>
+        <pre id="equation" tabindex="0"></pre>
+        <p id="explanation"></p>
+      </div>
+      <div class="experiment">
+        <div class="experiment-top">
+          <h3 data-zh="计算工作台">Interactive Exercise</h3>
+          <label><span data-zh="示例序列">Example sequence</span> <select id="example"></select></label>
+        </div>
+        <div id="tokens" class="tokens" aria-label="Choose a query token" data-zh-label="选择查询 token"></div>
+        <div class="controls" id="controls"></div>
+        <div id="visual" class="visual" aria-live="polite"></div>
+        <p class="lab-link"><a id="related-lab" href="../index.html?view=transformer" data-zh="在模型实验室查看 Transformer →">Inspect the Transformer in the lab →</a></p>
+      </div>
+      <nav id="lesson-links" class="lesson-links" aria-label="Previous and next chapters" data-zh-label="相邻章节"></nav>
+    </section>
+  </div>
+  <footer>
+    <span data-zh="教学模型 · 2 层 / 2 头 / 8 维 · 浏览器实时计算">Teaching model · 2 layers / 2 heads / 8 dimensions · Computed in your browser</span>
+    <span><a href="https://arxiv.org/abs/1706.03762" data-zh="Transformer 论文">Transformer paper</a> · <a href="https://arxiv.org/abs/2104.09864" data-zh="RoPE 论文">RoPE paper</a></span>
+  </footer>
+</main>
+<script type="module" src="./transformer.js"></script>
+</body>
+</html>

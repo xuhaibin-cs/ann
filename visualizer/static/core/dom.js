@@ -1,7 +1,9 @@
 const byId = (id) => document.querySelector(`#${id}`);
 
 export const els = {
-  tabButtons: document.querySelectorAll(".tab-button"),
+  modelButtons: document.querySelectorAll("[data-model]"),
+  viewButtons: document.querySelectorAll(".view-button[data-view]"),
+  transformerViews: byId("transformer-views"),
   views: document.querySelectorAll("[data-view-panel]"),
   prompt: byId("prompt"),
   maxTokens: byId("maxTokens"),

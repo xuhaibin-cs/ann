@@ -5,6 +5,9 @@
   --line: #d8dee5;
   --panel: #ffffff;
   --page: #f5f7fa;
+  --gutter: 24px;
+  --header: #17312e;
+  --header-ink: #d5e4e0;
   --accent: #0f766e;
   --accent-2: #b45309;
   --accent-3: #2563eb;
@@ -25,14 +28,16 @@ body {
     sans-serif;
 }
 
+/* Folder tabs: the selected tab and the control bar are one white surface, so the
+   tab reads as the title of what follows. Nothing may come between them. */
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 20px 28px 16px;
-  background: #fbfcfd;
-  border-bottom: 1px solid var(--line);
+  gap: 0 20px;
+  padding: 8px var(--gutter) 0;
+  background: var(--header);
+  color: var(--header-ink);
 }
 
 h1,
@@ -42,8 +47,10 @@ p {
 }
 
 h1 {
-  font-size: 24px;
-  font-weight: 720;
+  color: #4fd6c4;
+  font-size: 17px;
+  font-weight: 750;
+  white-space: nowrap;
 }
 
 h2 {
@@ -51,81 +58,108 @@ h2 {
   font-weight: 720;
 }
 
-.topbar p {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
 
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(92px, 1fr));
-  gap: 8px;
-  min-width: 430px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-left: auto;
 }
 
 .metric {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .metric span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
+  color: #9dbab4;
+  font-size: 12px;
 }
 
 .metric strong {
-  display: block;
-  margin-top: 3px;
-  font-size: 16px;
+  color: #fff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .workspace {
-  padding: 16px 28px 28px;
+  padding: 0 var(--gutter) 24px;
 }
 
-.lab-nav {
+
+
+.model-options,
+.model-views {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  padding: 4px;
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #eaf0f6;
 }
 
-.tab-button {
+.model-options {
+  align-self: flex-end;
+  gap: 4px;
+}
+
+.model-button {
   width: auto;
-  min-width: 128px;
-  height: 36px;
-  border-color: transparent;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px 9px 0 0;
   background: transparent;
+  color: var(--header-ink);
+  font-size: 14px;
+}
+
+.model-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.model-button.active,
+.model-button.active:hover {
+  background: var(--panel);
+  box-shadow: inset 0 3px #2bb5a4;
+  color: var(--accent);
+}
+
+.model-button:focus-visible {
+  outline: 2px solid #2bb5a4;
+  outline-offset: -4px;
+}
+
+.model-views[hidden] { display: none; }
+
+.view-button {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  border-color: transparent;
   color: var(--muted);
+  background: transparent;
+  font-size: 14px;
 }
 
-.tab-button:hover {
-  background: #ffffff;
+.view-button:hover,
+.view-button.active {
+  background: #e4eeef;
   color: var(--ink);
 }
 
-.tab-button:focus {
-  outline: none;
+.course-link {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  text-underline-offset: 3px;
 }
 
-.tab-button:focus-visible {
-  box-shadow:
-    0 0 0 2px #ffffff,
-    0 0 0 4px var(--accent-3);
-}
-
-.tab-button.active {
-  background: #ffffff;
+.concept-link {
+  display: inline-block;
+  margin: 0 14px 14px;
   color: var(--ink);
-  box-shadow: 0 4px 14px rgba(27, 39, 51, 0.08);
+  font-size: 13px;
+  text-underline-offset: 3px;
 }
 
 .view {
@@ -136,49 +170,63 @@ h2 {
   display: block;
 }
 
-.control-band {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) 120px 130px auto auto;
-  gap: 10px;
-  align-items: end;
-  margin-bottom: 14px;
+/* One bar holds the sub-views, the status message, and the active view's controls. */
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 calc(-1 * var(--gutter)) 12px;
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
 }
 
-.view-toolbar {
-  display: grid;
-  grid-template-columns: minmax(240px, 1fr) 120px auto auto;
-  gap: 10px;
-  align-items: end;
-  margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
+.view-controls {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 
-.training-toolbar {
-  grid-template-columns: minmax(240px, 1fr) 140px auto;
+.view-controls.active {
+  display: flex;
 }
 
-.view-toolbar p {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 13px;
+.view-controls[data-view-panel="transformer"] {
+  flex: 4 1 620px;
+}
+
+.view-controls button {
+  width: auto;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.small-field input {
+  width: 76px;
+}
+
+.prompt-field {
+  flex: 1 1 260px;
 }
 
 .field span {
-  display: block;
-  margin-bottom: 5px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
 input,
 select,
 button {
   width: 100%;
-  height: 38px;
+  height: 34px;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: #fff;
@@ -198,6 +246,7 @@ button {
   background: var(--accent);
   color: #fff;
   cursor: pointer;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -211,10 +260,10 @@ button:disabled {
 }
 
 .status-line {
-  min-height: 30px;
-  padding: 7px 10px;
+  flex: 1 1 170px;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.4;
 }
 
 .status-line.error {
@@ -226,13 +275,14 @@ button:disabled {
   grid-template-columns: 270px minmax(420px, 1fr) 320px;
   grid-template-areas:
     "structure attention side"
-    "output output side";
+    "structure output side";
+  grid-template-rows: auto 1fr;
   gap: 14px;
 }
 
 .training-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 1fr) minmax(320px, 0.8fr);
+  grid-template-columns: minmax(360px, 1.6fr) minmax(320px, 1fr);
   gap: 14px;
 }
 
@@ -249,8 +299,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
-  padding: 12px 14px;
+  min-height: 42px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -331,11 +381,11 @@ button:disabled {
 }
 
 #attentionCanvas {
-  height: clamp(360px, 42vh, 520px);
+  height: clamp(320px, 42vh, 520px);
 }
 
 #maskCanvas {
-  height: 220px;
+  height: 190px;
 }
 
 .tokens {
@@ -390,7 +440,7 @@ button:disabled {
 }
 
 pre {
-  min-height: 180px;
+  min-height: 110px;
   margin: 0;
   padding: 14px;
   white-space: pre-wrap;
@@ -403,7 +453,7 @@ pre {
 #lossChart {
   display: block;
   width: 100%;
-  height: 220px;
+  height: clamp(220px, 40vh, 420px);
   padding: 8px;
 }
 
@@ -752,36 +802,9 @@ pre {
 }
 
 @media (max-width: 1040px) {
-  .topbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .metrics {
-    min-width: 0;
-    grid-template-columns: repeat(2, minmax(120px, 1fr));
-  }
-
-  .lab-nav {
-    overflow-x: auto;
-  }
-
-  .tab-button {
-    flex: 0 0 auto;
-  }
-
-  .control-band,
-  .view-toolbar,
-  .training-toolbar,
-  .training-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .view-toolbar > div,
-  .training-output-panel,
+  .training-grid,
   .ann-workspace {
-    grid-template-columns: 1fr;
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ann-workspace {
@@ -800,17 +823,14 @@ pre {
     grid-template-columns: 1fr;
   }
 
-  .prompt-field {
-    grid-column: 1 / -1;
-  }
-
   .transformer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-template-areas:
-      "structure"
       "attention"
+      "output"
       "side"
-      "output";
+      "structure";
   }
 
   .panel-head {
@@ -824,5 +844,79 @@ pre {
 
   .legend {
     justify-content: flex-start;
+  }
+}
+
+.topbar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.topbar .course-link {
+  color: #8fe0d3;
+}
+
+/* The menu shows the language itself; keep its label for screen readers only. */
+.topbar .language-picker span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.language-picker select {
+  width: auto;
+}
+
+@media (max-width: 780px) {
+  :root {
+    --gutter: 14px;
+  }
+
+  .model-options {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .model-button {
+    flex: 1 0 auto;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+}
+
+/* Without room for one header row, the tabs drop to the last row so they stay
+   attached to the page below. */
+@media (max-width: 1420px) {
+  .topbar {
+    row-gap: 6px;
+  }
+
+  .model-options {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 780px) {
+  .metrics {
+    order: 0;
+    margin-left: 0;
+  }
+
+  .topbar-tools {
+    margin-left: auto;
   }
 }

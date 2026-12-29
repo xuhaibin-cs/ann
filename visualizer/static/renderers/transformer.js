@@ -1,3 +1,4 @@
+import { t } from "../core/language.js";
 import { displayToken, fmtShape } from "../core/format.js";
 import { drawMatrix } from "./canvas.js";
 
@@ -18,7 +19,7 @@ export function renderAttention(els, forward) {
   drawMatrix(els.attentionCanvas, matrix, {
     labels: forward.tokens,
     color: [15, 118, 110],
-    empty: "Run Inspect to see attention",
+    empty: t("Run Inspect to see attention", "点击「查看内部状态」以显示注意力"),
   });
 }
 
@@ -26,11 +27,11 @@ function renderStructure(els, snapshot, forward) {
   const c = snapshot.config;
   const shapes = forward.shapes;
   const nodes = [
-    ["Token Embedding", `vocab ${c.vocab_size} -> ${c.embed_dim}`],
-    ["Position Embedding", `context ${c.context_length}, dim ${c.embed_dim}`],
-    ["Transformer Block 0", `heads ${c.num_heads}, ff ${c.ff_dim}, shape ${fmtShape(shapes.block_0)}`],
-    ["Final LayerNorm", `features ${c.embed_dim}`],
-    ["LM Head", `${c.embed_dim} -> vocab ${c.vocab_size}, logits ${fmtShape(shapes.logits)}`],
+    [t("Token Embedding", "Token 嵌入"), t(`vocab ${c.vocab_size} -> ${c.embed_dim}`, `词表 ${c.vocab_size} → ${c.embed_dim}`)],
+    [t("Position Embedding", "位置嵌入"), t(`context ${c.context_length}, dim ${c.embed_dim}`, `上下文 ${c.context_length}，维度 ${c.embed_dim}`)],
+    [t("Transformer Block 0", "Transformer 第 0 层"), t(`heads ${c.num_heads}, ff ${c.ff_dim}, shape ${fmtShape(shapes.block_0)}`, `注意力头 ${c.num_heads}，前馈维度 ${c.ff_dim}，形状 ${fmtShape(shapes.block_0)}`)],
+    [t("Final LayerNorm", "最终 LayerNorm"), t(`features ${c.embed_dim}`, `特征数 ${c.embed_dim}`)],
+    [t("LM Head", "语言模型输出层"), t(`${c.embed_dim} -> vocab ${c.vocab_size}, logits ${fmtShape(shapes.logits)}`, `${c.embed_dim} → 词表 ${c.vocab_size}，logits 形状 ${fmtShape(shapes.logits)}`)],
   ];
   els.structure.innerHTML = nodes
     .map(([title, detail]) => `<div class="node"><strong>${title}</strong><span>${detail}</span></div>`)
@@ -51,7 +52,7 @@ function renderSelectors(els, forward) {
 
 function renderTokens(els, forward) {
   els.tokens.innerHTML = forward.tokens
-    .map((token, i) => `<span class="token" title="index ${i}">${displayToken(token)}</span>`)
+    .map((token, i) => `<span class="token" title="${t("Index", "索引")} ${i}">${displayToken(token)}</span>`)
     .join("");
 }
 
@@ -71,7 +72,7 @@ function renderProbabilities(els, forward) {
 function renderMask(els, forward) {
   drawMatrix(els.maskCanvas, forward.causalMask || [], {
     color: [180, 83, 9],
-    empty: "No mask",
+    empty: t("No mask", "无掩码"),
     compact: true,
   });
 }

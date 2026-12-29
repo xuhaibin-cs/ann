@@ -1,44 +1,49 @@
-export function renderView(els, state) {
-  els.tabButtons.forEach((button) => {
-    const isActive = button.dataset.view === state.activeView;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-selected", String(isActive));
-  });
-  els.views.forEach((view) => {
-    view.classList.toggle("active", view.dataset.viewPanel === state.activeView);
-  });
+import { t } from "../core/language.js";
+
+export const modelForView = (view) => view === "training" ? "transformer" : view;
+
+function setSelected(button, selected) {
+  button.classList.toggle("active", selected);
+  button.setAttribute("aria-pressed", String(selected));
 }
 
-export function renderMetrics(els, snapshot) {
-  const items = metricItems(snapshot);
-  els.metrics.innerHTML = items
+export function renderView(els, state) {
+  const { activeView } = state;
+  const activeModel = modelForView(activeView);
+  els.modelButtons.forEach(button => setSelected(button, button.dataset.model === activeModel));
+  els.transformerViews.hidden = activeModel !== "transformer";
+  els.viewButtons.forEach(button => setSelected(button, button.dataset.view === activeView));
+  els.views.forEach(view => view.classList.toggle("active", view.dataset.viewPanel === activeView));
+}
+
+export function renderMetrics(els, snapshot, activeView) {
+  els.metrics.innerHTML = metricItems(snapshot, activeView)
     .map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`)
     .join("");
 }
 
-function metricItems(snapshot) {
-  const activeView = document.querySelector(".tab-button.active")?.dataset.view || "ann";
+function metricItems(snapshot, activeView) {
   if (activeView === "ann" && snapshot.ann) {
     return [
-      ["ANN step", snapshot.ann.step],
-      ["XOR loss", snapshot.ann.loss.toFixed(4)],
-      ["Params", snapshot.ann.parameterCount.toLocaleString()],
-      ["Param norm", snapshot.ann.paramNorm.toFixed(2)],
+      [t("ANN step", "神经网络步数"), snapshot.ann.step],
+      [t("XOR loss", "异或损失"), snapshot.ann.loss.toFixed(4)],
+      [t("Params", "参数量"), snapshot.ann.parameterCount.toLocaleString()],
+      [t("Param norm", "参数范数"), snapshot.ann.paramNorm.toFixed(2)],
     ];
   }
   if (activeView === "diffusion" && snapshot.diffusion) {
     const losses = snapshot.diffusion.lossHistory || [];
     return [
-      ["Diff step", snapshot.diffusion.step],
-      ["Timesteps", snapshot.diffusion.config.timesteps],
-      ["Params", snapshot.diffusion.parameterCount.toLocaleString()],
-      ["Loss", losses.length ? losses.at(-1).toFixed(4) : "pending"],
+      [t("Diff step", "扩散训练步数"), snapshot.diffusion.step],
+      [t("Timesteps", "扩散时间步"), snapshot.diffusion.config.timesteps],
+      [t("Params", "参数量"), snapshot.diffusion.parameterCount.toLocaleString()],
+      [t("Loss", "损失"), losses.length ? losses.at(-1).toFixed(4) : t("pending", "待训练")],
     ];
   }
   return [
-    ["GPT step", snapshot.step],
-    ["Params", snapshot.parameterCount.toLocaleString()],
-    ["Param norm", snapshot.paramNorm.toFixed(2)],
-    ["Grad norm", snapshot.gradNorm.toFixed(2)],
+    [t("GPT step", "GPT 训练步数"), snapshot.step],
+    [t("Params", "参数量"), snapshot.parameterCount.toLocaleString()],
+    [t("Param norm", "参数范数"), snapshot.paramNorm.toFixed(2)],
+    [t("Grad norm", "梯度范数"), snapshot.gradNorm.toFixed(2)],
   ];
 }
