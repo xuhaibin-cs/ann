@@ -92,7 +92,8 @@ class ToyDiffusion:
 
     def forward_demo(self) -> dict[str, object]:
         clean = self.images[0:1]
-        noise = np.linspace(-1.0, 1.0, clean.size, dtype=np.float64).reshape(clean.shape)
+        # A separate fixed seed keeps the picture stable and leaves training randomness alone.
+        noise = np.random.default_rng(0).normal(size=clean.shape)
         steps = sorted({0, self.config.timesteps // 4, self.config.timesteps // 2, self.config.timesteps - 1})
         images = []
         for t in steps:

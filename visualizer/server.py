@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,7 @@ from urllib.parse import urlparse
 import numpy as np
 
 from miniann_transformer.activations import softmax
+from miniann_transformer.accelerator import accelerator_info
 from miniann_transformer.data import TOY_CORPUS, make_next_token_batch
 from miniann_transformer.diffusion import ToyDiffusion
 from miniann_transformer.generate import sample_next_token
@@ -64,6 +66,7 @@ class VisualizerState:
 
     def snapshot(self) -> dict[str, Any]:
         return {
+            "hardware": accelerator_info(),
             "config": self.config.__dict__,
             "parameterCount": self.model.parameter_count(),
             "vocab": [self.tokenizer.itos[i] for i in range(self.tokenizer.vocab_size)],
@@ -353,6 +356,13 @@ class ClassicANNState:
 
 
 STATE = VisualizerState()
+# Layers cache their last forward pass, so requests must take turns with the models.
+STATE_LOCK = threading.Lock()
+
+
+class VisualizerServer(ThreadingHTTPServer):
+    # The default queue of 5 refuses connections when a few tabs load at once.
+    request_queue_size = 128
 
 
 class VisualizerHandler(BaseHTTPRequestHandler):
@@ -361,14 +371,22 @@ class VisualizerHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/state":
-            prompt = STATE.latest_sample or "to "
-            self._send_json({"snapshot": STATE.snapshot(), "forward": STATE.forward(prompt)})
-            return
-        if parsed.path == "/":
-            self._send_file(STATIC_ROOT / "index.html", "text/html; charset=utf-8")
+            with STATE_LOCK:
+                prompt = STATE.latest_sample or "to "
+                payload = _jsonable({"snapshot": STATE.snapshot(), "forward": STATE.forward(prompt)})
+            self._send_json(payload)
             return
         path = (STATIC_ROOT / parsed.path.lstrip("/")).resolve()
-        if not str(path).startswith(str(STATIC_ROOT.resolve())) or not path.exists():
+        if path.is_dir() and (path / "index.html").is_file():
+            if not parsed.path.endswith("/"):
+                # Relative links in the page only resolve below a trailing slash.
+                self.send_response(301)
+                self.send_header("Location", f"/{path.relative_to(STATIC_ROOT.resolve()).as_posix()}/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            path = path / "index.html"
+        if not path.is_relative_to(STATIC_ROOT.resolve()) or not path.is_file():
             self.send_error(404)
             return
         self._send_file(path, self._content_type(path))
@@ -377,28 +395,36 @@ class VisualizerHandler(BaseHTTPRequestHandler):
         try:
             payload = self._read_json()
             parsed = urlparse(self.path)
-            if parsed.path == "/api/forward":
-                self._send_json(STATE.forward(str(payload.get("prompt", "to "))))
-            elif parsed.path == "/api/generate":
-                self._send_json(
-                    STATE.generate(
-                        str(payload.get("prompt", "to ")),
-                        int(payload.get("maxNewTokens", 48)),
-                        float(payload.get("temperature", 0.8)),
-                    )
-                )
-            elif parsed.path == "/api/train":
-                self._send_json(STATE.train(int(payload.get("steps", 10))))
-            elif parsed.path == "/api/ann/train":
-                self._send_json(STATE.ann.train(int(payload.get("steps", 50))))
-            elif parsed.path == "/api/diffusion/train":
-                self._send_json(STATE.diffusion.train(int(payload.get("steps", 20))))
-            elif parsed.path == "/api/diffusion/sample":
-                self._send_json({"diffusion": STATE.diffusion.snapshot() | {"sample": STATE.diffusion.sample()}})
-            else:
+            with STATE_LOCK:
+                result = self._run_action(parsed.path, payload)
+            if result is None:
                 self.send_error(404)
+            else:
+                self._send_json(result)
         except Exception as exc:
             self._send_json({"error": str(exc)}, status=400)
+
+    def _run_action(self, path: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        if path == "/api/forward":
+            result = STATE.forward(str(payload.get("prompt", "to ")))
+        elif path == "/api/generate":
+            result = STATE.generate(
+                str(payload.get("prompt", "to ")),
+                int(payload.get("maxNewTokens", 48)),
+                float(payload.get("temperature", 0.8)),
+            )
+        elif path == "/api/train":
+            result = STATE.train(int(payload.get("steps", 10)))
+        elif path == "/api/ann/train":
+            result = STATE.ann.train(int(payload.get("steps", 50)))
+        elif path == "/api/diffusion/train":
+            result = STATE.diffusion.train(int(payload.get("steps", 20)))
+        elif path == "/api/diffusion/sample":
+            result = {"diffusion": STATE.diffusion.snapshot() | {"sample": STATE.diffusion.sample()}}
+        else:
+            return None
+        # Copy arrays out while the lock is held; training updates them in place.
+        return _jsonable(result)
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print(f"{self.address_string()} - {fmt % args}")
@@ -421,6 +447,8 @@ class VisualizerHandler(BaseHTTPRequestHandler):
         body = path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        # Always revalidate, so edits to the page show up on a normal reload.
+        self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -431,6 +459,7 @@ class VisualizerHandler(BaseHTTPRequestHandler):
             ".css": "text/css; charset=utf-8",
             ".js": "text/javascript; charset=utf-8",
             ".html": "text/html; charset=utf-8",
+            ".svg": "image/svg+xml",
         }.get(suffix, "application/octet-stream")
 
 
@@ -439,7 +468,7 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default=8765, type=int)
     args = parser.parse_args()
-    server = ThreadingHTTPServer((args.host, args.port), VisualizerHandler)
+    server = VisualizerServer((args.host, args.port), VisualizerHandler)
     print(f"MiniANN visualizer running at http://{args.host}:{args.port}")
     server.serve_forever()
 

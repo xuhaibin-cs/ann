@@ -1,10 +1,13 @@
 [project]
 name = "miniann-transformer"
 version = "0.1.0"
-description = "A minimal NumPy-only decoder Transformer for education and research."
+description = "A minimal decoder Transformer with explicit NumPy gradients and optional GPU matrix products."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+macos = ["torch>=2.3"]
 
 [tool.setuptools.packages.find]
 include = ["miniann_transformer*"]

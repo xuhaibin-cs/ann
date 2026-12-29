@@ -25,7 +25,8 @@ def make_next_token_batch(
     if len(encoded) <= context_length:
         raise ValueError("encoded corpus must be longer than context_length")
     rng = rng or np.random.default_rng()
-    starts = rng.integers(0, len(encoded) - context_length - 1, size=batch_size)
+    # `high` is exclusive: the last valid start leaves room for one target token.
+    starts = rng.integers(0, len(encoded) - context_length, size=batch_size)
     x = np.stack([encoded[i : i + context_length] for i in starts]).astype(np.int64)
     y = np.stack([encoded[i + 1 : i + context_length + 1] for i in starts]).astype(np.int64)
     return x, y

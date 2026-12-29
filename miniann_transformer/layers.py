@@ -4,6 +4,7 @@ from typing import Optional
 
 import numpy as np
 
+from .accelerator import matmul
 from .activations import GELU
 from .tensor import Array, Module, Parameter
 
@@ -23,7 +24,7 @@ class Linear(Module):
 
     def forward(self, x: Array) -> Array:
         self.x = x
-        y = x @ self.weight.data
+        y = matmul(x, self.weight.data)
         if self.bias is not None:
             y = y + self.bias.data
         self.z = y
@@ -35,10 +36,10 @@ class Linear(Module):
         self.grad_output = grad
         x2 = self.x.reshape(-1, self.x.shape[-1])
         g2 = grad.reshape(-1, grad.shape[-1])
-        self.weight.grad += x2.T @ g2
+        self.weight.grad += matmul(x2.T, g2)
         if self.bias is not None:
             self.bias.grad += g2.sum(axis=0)
-        self.grad_input = grad @ self.weight.data.T
+        self.grad_input = matmul(grad, self.weight.data.T)
         return self.grad_input
 
     def parameters(self) -> list[Parameter]:

@@ -4,6 +4,7 @@ from typing import Optional, Tuple
 
 import numpy as np
 
+from .accelerator import matmul
 from .activations import softmax
 from .layers import Linear
 from .tensor import Array, Module, Parameter
@@ -24,24 +25,24 @@ class ScaledDotProductAttention:
     def forward(self, q: Array, k: Array, v: Array, mask: Optional[Array] = None) -> Tuple[Array, Array]:
         self.q, self.k, self.v, self.mask = q, k, v, mask
         scale = np.sqrt(q.shape[-1])
-        scores = (q @ np.swapaxes(k, -1, -2)) / scale
+        scores = matmul(q, np.swapaxes(k, -1, -2)) / scale
         if mask is not None:
             scores = np.where(mask[None, None, :, :], scores, -1e9)
         self.weights = softmax(scores, axis=-1)
-        return self.weights @ v, self.weights
+        return matmul(self.weights, v), self.weights
 
     def backward(self, grad_out: Array) -> tuple[Array, Array, Array]:
         if self.q is None or self.k is None or self.v is None or self.weights is None:
             raise RuntimeError("Attention.backward called before forward")
-        grad_weights = grad_out @ np.swapaxes(self.v, -1, -2)
-        grad_v = np.swapaxes(self.weights, -1, -2) @ grad_out
+        grad_weights = matmul(grad_out, np.swapaxes(self.v, -1, -2))
+        grad_v = matmul(np.swapaxes(self.weights, -1, -2), grad_out)
         dot = np.sum(grad_weights * self.weights, axis=-1, keepdims=True)
         grad_scores = self.weights * (grad_weights - dot)
         if self.mask is not None:
             grad_scores = np.where(self.mask[None, None, :, :], grad_scores, 0.0)
         scale = np.sqrt(self.q.shape[-1])
-        grad_q = grad_scores @ self.k / scale
-        grad_k = np.swapaxes(grad_scores, -1, -2) @ self.q / scale
+        grad_q = matmul(grad_scores, self.k) / scale
+        grad_k = matmul(np.swapaxes(grad_scores, -1, -2), self.q) / scale
         return grad_q, grad_k, grad_v
 
 
