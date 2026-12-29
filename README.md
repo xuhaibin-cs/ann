@@ -1,12 +1,20 @@
-# MiniANN-Transformer
+# MiniANN Lab
 
-MiniANN-Transformer is a minimal decoder-only Transformer written for research and education. It uses Python and NumPy only, with explicit `forward` and `backward` methods instead of autograd.
+MiniANN Lab is a browser-based playground for learning how neural networks
+compute, train, and generate. The **Model Lab** runs small NumPy models with
+explicit forward and backward passes. The **Transformer Math Course** uses
+interactive examples to explain the equations behind a decoder.
 
-This is not intended to replace PyTorch, TensorFlow, or JAX. The point is to make the path from ANN primitives to a tiny GPT-style language model readable.
+- [Model Lab](#interactive-browser-lab) covers an XOR multilayer perceptron,
+  a decoder-only Transformer, and a toy image diffusion model. Inspect how each
+  model works and train it on small examples.
+- [Transformer Math Course](#transformer-mathematics-course) follows embeddings,
+  attention, loss, gradients, and generation through 13 chapters in English or
+  Simplified Chinese.
 
 ## Quick Start
 
-MiniANN-Transformer requires Python 3.10 or newer.
+The Model Lab requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
@@ -28,8 +36,7 @@ Then open [http://127.0.0.1:8765](http://127.0.0.1:8765). The server uses only t
 Open [Transformer Mathematics](http://127.0.0.1:8765/math/index.html) from the lab's
 **Transformer Math Course** link. The 13 chapters use fixed teaching weights and browser
 calculations to explain embeddings, positional encoding, attention, normalization,
-FFNs, loss, gradients, sampling, and KV cache size. The course links to the
-Transformer and Training views for end-to-end text generation and model training.
+FFNs, loss, gradients, sampling, and KV cache size. The course links to the decoder's **Inspect & Generate** and **Training & Loss** views for end-to-end experiments.
 
 English is the default in the course and lab. Choose **简体中文** in the
 language menu to display either page in Simplified Chinese. The same browser
@@ -60,10 +67,10 @@ In other words, the repository is not meant to appear fully polished all at once
 | View | What you can inspect |
 | --- | --- |
 | XOR MLP | XOR inputs, neuron activations, the decision boundary, MSE gradients, layer-by-layer backpropagation, and a real Adam parameter update |
-| Decoder-only Transformer | Tokenization, tensor shapes, causal masks, attention matrices, next-token probabilities, training loss, and generated text |
+| Decoder-only Transformer | **Inspect & Generate** for tokenization, tensor shapes, causal masks, attention, and next-token probabilities. **Training & Loss** for model updates, loss curves, and samples. |
 | Image Diffusion | Synthetic inspection patterns, forward noising, denoiser training loss, and the reverse sampling trajectory |
 
-Training and sampling happen in the local Python process. The browser calls small JSON endpoints exposed by `visualizer/server.py`, so every displayed value comes from the same NumPy implementation used by the tests and examples.
+The Model Lab runs training and sampling through the local Python server. The course computes its examples in the browser with fixed teaching weights.
 
 ## Repository Guide
 
@@ -77,7 +84,8 @@ miniann_transformer/
   mlp.py             Classic feed-forward ANN
   diffusion.py       Toy DDPM-style denoising model
   optim.py           SGD and Adam
-visualizer/           Local JSON server and browser interface
+visualizer/           Local JSON server and Model Lab
+  static/math/        Bilingual Transformer mathematics course
 examples/             Runnable tiny GPT demo
 tests/                Unit tests for ANN, Transformer, diffusion, and visualizer traces
 docs/screenshots/     README images
@@ -347,7 +355,7 @@ Use `temperature=0.0` for greedy decoding.
 
 ## Debug And Visualization
 
-The **XOR MLP** view is organized around the full mathematical training chain described above. The Transformer and Diffusion tabs expose their corresponding internal states and training behavior. See [Quick Start](#quick-start) for the launch command.
+The **XOR MLP** view is organized around the full mathematical training chain described above. The decoder-only Transformer and image diffusion views each expose their own model state and training controls. See [Quick Start](#quick-start) for the launch command.
 
 Call:
 
