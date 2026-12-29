@@ -12,6 +12,8 @@ interactive examples to explain the equations behind a decoder.
   attention, loss, gradients, and generation through 13 chapters in English or
   Simplified Chinese.
 
+![Transformer Math Course: the attention chapter with the model map beside it](docs/screenshots/transformer-course.png)
+
 ## Quick Start
 
 The Model Lab requires Python 3.10 or newer.
@@ -29,14 +31,29 @@ Start the interactive browser lab:
 python -m visualizer.server
 ```
 
-Then open [http://127.0.0.1:8765](http://127.0.0.1:8765). The server uses only the Python standard library and NumPy; the frontend is served directly, with no JavaScript build step.
+Then open [http://127.0.0.1:8765](http://127.0.0.1:8765). The frontend has no build step. NumPy computes everything at the sizes used here. With PyTorch installed, only matrix products of roughly 800 × 800 and larger go to the GPU.
+
+To force the Apple GPU for all but tiny products (slower here, useful for comparing float32 with float64):
+
+```bash
+bash scripts/run_macos.sh
+```
 
 ## Transformer Mathematics Course
 
 Open [Transformer Mathematics](http://127.0.0.1:8765/math/index.html) from the lab's
 **Transformer Math Course** link. The 13 chapters use fixed teaching weights and browser
 calculations to explain embeddings, positional encoding, attention, normalization,
-FFNs, loss, gradients, sampling, and KV cache size. The course links to the decoder's **Inspect & Generate** and **Training & Loss** views for end-to-end experiments.
+FFNs, loss, gradients, sampling, and KV cache size.
+
+A **Model Map** beside each chapter draws the decoder that the examples compute.
+It highlights the parts covered by the current chapter, and selecting a part opens
+its chapter. The map follows your choices of position encoding, normalization,
+activation, and mask. The course decoder has two layers and uses RoPE, RMSNorm, and
+SwiGLU by default. The Model Lab's NumPy GPT uses learned position embeddings,
+LayerNorm, and GELU.
+
+The course links to the decoder's **Inspect & Generate** and **Training & Loss** views for end-to-end experiments.
 
 English is the default in the course and lab. Choose **简体中文** in the
 language menu to display either page in Simplified Chinese. The same browser
@@ -59,7 +76,8 @@ In other words, the repository is not meant to appear fully polished all at once
 - Tiny GPT model: embeddings, decoder blocks, final LayerNorm, and a language-model head
 - Toy character-level training loop
 - Autoregressive generation with temperature sampling
-- Debug outputs: tensor shapes, causal mask, attention matrices, token probabilities hook points, and parameter count
+- Debug outputs: tensor shapes, causal mask, attention matrices, token probabilities, and parameter count
+- Gradient checks that compare each hand-written backward pass with finite differences
 - Browser lab with a numerical ANN training trace from input through parameter update
 
 ## Interactive Browser Lab
@@ -84,10 +102,13 @@ miniann_transformer/
   mlp.py             Classic feed-forward ANN
   diffusion.py       Toy DDPM-style denoising model
   optim.py           SGD and Adam
+  gradcheck.py       Finite-difference checks for the backward passes
+  accelerator.py     Optional GPU matrix products
 visualizer/           Local JSON server and Model Lab
-  static/math/        Bilingual Transformer mathematics course
+  static/math/        Bilingual Transformer mathematics course and model map
 examples/             Runnable tiny GPT demo
-tests/                Unit tests for ANN, Transformer, diffusion, and visualizer traces
+scripts/              Launcher that forces the Apple GPU
+tests/                Unit tests for the models, gradients, GPU switch, and server
 docs/screenshots/     README images
 ```
 
@@ -103,7 +124,7 @@ A Transformer block is built from ordinary neural-network parts:
 
 The browser lab makes these pieces inspectable from the parameter level up to generated behavior.
 
-![MiniANN Transformer Lab visualizer](docs/screenshots/visualizer-lab.png)
+![XOR MLP view: one training step in ten parts, then the learned decision boundary](docs/screenshots/visualizer-lab.png)
 
 ## Mathematical Foundations
 
@@ -373,10 +394,13 @@ Run:
 python -m unittest discover -s tests -v
 ```
 
+The gradient tests compare the hand-written `backward` methods with central differences, which catches sign errors and missing transposes. To test without a GPU, prefix the command with `RESEARCH_DEVICE=cpu`.
+
 ## Limitations
 
 - This code prioritizes clarity over speed.
 - Backpropagation is manual and only covers the modules included here.
 - There is no batching pipeline beyond the toy helper.
-- No GPU, mixed precision, dropout, checkpointing, or advanced sampling.
+- GPU products use float32 and are copied to and from the device. Set `RESEARCH_DEVICE=cpu` to disable them. Gradient checks always use float64.
+- There is no mixed precision policy, dropout, checkpointing, or advanced sampling.
 - The demo corpus is intentionally tiny, so generated text is for mechanics, not quality.
