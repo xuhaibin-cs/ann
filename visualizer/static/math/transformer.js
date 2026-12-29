@@ -1,6 +1,7 @@
 import { initLanguage, language, t } from "../core/language.js";
 import { chapters as chineseChapters, english } from "./transformer-curriculum.js";
 import { vocab, examples, dimensions, defaults, forward, trainingTrace, nextDistribution } from "./transformer-math.js";
+import { renderMap } from "./transformer-map.js";
 
 const $ = id => document.getElementById(id);
 const settings = { ...defaults };
@@ -110,6 +111,9 @@ function renderLab(keepControls = false) {
   }
   if (!keepControls) $("controls").innerHTML = controls.join("");
   $("visual").innerHTML = view;
+  // Training and generation always use the causal mask, whatever the mask chapter shows.
+  const causal = settings.causal || ["loss", "gradient", "generation"].includes(id);
+  renderMap($("map-drawing"), id, { ...settings, causal }, courseChapters());
 }
 
 function renderPage() {
@@ -160,4 +164,8 @@ $("controls").addEventListener("change",event => {
   renderLab(true);
 });
 window.addEventListener("hashchange",renderPage);
+const wide = window.matchMedia("(min-width: 1280px)");
+const fitMap = () => { $("map").open = wide.matches; };
+wide.addEventListener("change",fitMap);
+fitMap();
 initLanguage(renderPage);
