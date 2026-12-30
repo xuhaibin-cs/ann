@@ -31,9 +31,13 @@
   <div class="layout">
     <nav id="chapters" aria-label="Math course" data-zh-label="数学课程"></nav>
     <details class="map" id="map">
-      <summary data-zh="模型结构图">Model Map</summary>
-      <p data-zh="编号对应章节，点击部件可跳转。">Numbers match the chapters. Select a part to open it.</p>
+      <summary data-zh="Transformer 架构图">Transformer Architecture</summary>
+      <div class="map-views" id="map-views" role="group" aria-label="Diagram" data-zh-label="图示">
+        <button type="button" data-map="paper" data-zh="论文整体架构">Paper</button>
+        <button type="button" data-map="course" data-zh="本课模型">Course Model</button>
+      </div>
       <div id="map-drawing"></div>
+      <p id="map-note"></p>
     </details>
     <section class="lesson" aria-labelledby="lesson-title">
       <div class="theory">

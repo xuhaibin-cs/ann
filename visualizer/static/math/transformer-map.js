@@ -1,4 +1,5 @@
 import { t } from "../core/language.js";
+import { paperDrawing } from "./transformer-paper.js";
 
 // Draws the decoder this course computes. Each part links to its chapter, and `also`
 // lists other chapters that should light it up.
@@ -29,8 +30,7 @@ function parts({ position, norm, activation, causal }) {
   ];
 }
 
-export function renderMap(host, chapter, settings, chapters) {
-  const number = id => String(chapters.findIndex(([key]) => key === id) + 1).padStart(2, "0");
+function courseDrawing(number, settings, chapters) {
   const label = id => chapters.find(([key]) => key === id)[1];
   const link = (id, also, name, body) => `<a href="#${id}" data-chapters="${id} ${also ?? ""}" aria-label="${name}. ${number(id)} ${label(id)}">${body}</a>`;
   const list = parts(settings);
@@ -78,15 +78,24 @@ export function renderMap(host, chapter, settings, chapters) {
   const loop = link("generation", "", t("Append the sampled token and predict again", "把采样的 token 接到末尾，再次预测"), `<path class="wire hit" d="M${X + W} ${low}H334V${top}H${X + W}"/><path class="wire dashed" marker-end="url(#map-arrow)" d="M${X + W} ${low}H334V${top}H${X + W + 3}"/><text class="side turned" transform="translate(346 ${(top + low) / 2}) rotate(-90)">${number("generation")} ${t("Append the new token", "接上新 token")}</text>`);
   const frame = (x, from, to, width, text, id) => `<g class="frame" data-chapters="${id}"><rect x="${x}" y="${from}" width="${width}" height="${to - from}" rx="8"/><text class="side" x="${x + width - 7}" y="${from + 12}" text-anchor="end">${text}</text></g>`;
 
-  const focused = host.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
-  host.innerHTML = `<svg viewBox="0 0 352 ${end + H + 6}" role="group" aria-label="${t("Structure of the course model", "课程模型的结构")}">
+  return `<svg viewBox="0 0 352 ${end + H + 6}" role="group" aria-label="${t("Structure of the course model", "课程模型的结构")}">
     <defs><marker id="map-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="context-stroke"/></marker></defs>
     ${frame(34, at.block.top - 20, at.blockEnd.bottom + 5, 292, t("Decoder block × 2", "解码器层 × 2"), "")}
     ${frame(55, at.heads.top - 15, at.headsEnd.bottom + 5, 204, t("× 2 heads", "× 2 个头"), "heads")}
     ${wires.join("")}${back}${loop}${nodes.join("")}</svg>`;
+}
+
+// Draw the paper's architecture or the course model, then light up the current chapter.
+export function renderMap(host, view, chapter, settings, chapters) {
+  const number = id => String(chapters.findIndex(([key]) => key === id) + 1).padStart(2, "0");
+  const focused = host.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
+  host.innerHTML = view === "paper" ? paperDrawing(number) : courseDrawing(number, settings, chapters);
+  let found = false;
   for (const node of host.querySelectorAll("[data-chapters]")) {
     const on = node.dataset.chapters.split(" ").includes(chapter);
     node.classList.toggle("on", on);
+    found ||= on;
   }
   if (focused) host.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
+  return found;
 }

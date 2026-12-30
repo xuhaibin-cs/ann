@@ -12,7 +12,7 @@ interactive examples to explain the equations behind a decoder.
   attention, loss, gradients, and generation through 13 chapters in English or
   Simplified Chinese.
 
-![Transformer Math Course: the attention chapter with the model map beside it](docs/screenshots/transformer-course.png)
+![Transformer Math Course: the attention chapter beside the encoder-decoder architecture](docs/screenshots/transformer-course.png)
 
 ## Quick Start
 
@@ -46,11 +46,16 @@ Open [Transformer Mathematics](http://127.0.0.1:8765/math/index.html) from the l
 calculations to explain embeddings, positional encoding, attention, normalization,
 FFNs, loss, gradients, sampling, and KV cache size.
 
-A **Model Map** beside each chapter draws the decoder that the examples compute.
-It highlights the parts covered by the current chapter, and selecting a part opens
-its chapter. The map follows your choices of position encoding, normalization,
-activation, and mask. The course decoder has two layers and uses RoPE, RMSNorm, and
-SwiGLU by default. The Model Lab's NumPy GPT uses learned position embeddings,
+A **Transformer Architecture** diagram sits beside each chapter. It highlights the
+parts covered by the current chapter, and selecting a part opens its chapter. The
+diagram has two views:
+
+- **Paper** shows the full encoder-decoder, after Figure 1 of
+  [Attention Is All You Need](https://arxiv.org/abs/1706.03762).
+- **Course Model** shows the decoder that the examples compute. It follows your
+  choices of position encoding, normalization, activation, and mask.
+
+The course decoder has two layers and uses RoPE, RMSNorm, and SwiGLU by default. The Model Lab's NumPy GPT uses learned position embeddings,
 LayerNorm, and GELU.
 
 The course links to the decoder's **Inspect & Generate** and **Training & Loss** views for end-to-end experiments.
@@ -105,7 +110,7 @@ miniann_transformer/
   gradcheck.py       Finite-difference checks for the backward passes
   accelerator.py     Optional GPU matrix products
 visualizer/           Local JSON server and Model Lab
-  static/math/        Bilingual Transformer mathematics course and model map
+  static/math/        Bilingual Transformer mathematics course and architecture diagrams
 examples/             Runnable tiny GPT demo
 scripts/              Launcher that forces the Apple GPU
 tests/                Unit tests for the models, gradients, GPU switch, and server

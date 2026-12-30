@@ -23,7 +23,7 @@ function table(title, rows, rowLabels = [], colLabels = [], color = false, highl
   return `<div class="matrix" tabindex="0"><table><caption>${esc(title)}</caption><thead><tr><th scope="col">${t("Row","行")}</th>${rows[0].map((_,j) => `<th scope="col">${esc(colLabels[j] ?? j + 1)}</th>`).join("")}</tr></thead><tbody>${rows.map((row,i) => `<tr class="${i === highlight ? "chosen" : ""}"><th scope="row">${esc(rowLabels[i] ?? i + 1)}</th>${row.map(n => `<td ${Number.isFinite(n) ? color ? `style="background:rgba(72,183,150,${.08 + .78*n})"` : "" : 'class="masked"'}>${pretty(n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const bars = (p, target = -1) => p.map((n,i) => `<div class="bar ${i===target?"marked":""}"><span>${esc(tokenLabel(i))}</span><div class="track" aria-hidden="true"><div class="fill" style="width:${100*n}%"></div></div><span>${(100*n).toFixed(1)}%</span></div>`).join("");
-let example = 0, query = 2, layer = 0, head = 0, rate = .12, context = 2048, cacheHeads = 8;
+let example = 0, query = 2, layer = 0, head = 0, rate = .12, context = 2048, cacheHeads = 8, mapView = "paper";
 
 function page() {
   const index = chineseChapters.findIndex(([id]) => "#" + id === location.hash);
@@ -113,7 +113,11 @@ function renderLab(keepControls = false) {
   $("visual").innerHTML = view;
   // Training and generation always use the causal mask, whatever the mask chapter shows.
   const causal = settings.causal || ["loss", "gradient", "generation"].includes(id);
-  renderMap($("map-drawing"), id, { ...settings, causal }, courseChapters());
+  const found = renderMap($("map-drawing"), mapView, id, { ...settings, causal }, courseChapters());
+  for (const button of $("map-views").children) button.setAttribute("aria-pressed", button.dataset.map === mapView);
+  $("map-note").textContent = mapView === "course" ? t("The model this course computes. Numbers match the chapters. Select a part to open it.", "本课实际计算的模型。编号对应章节，点击部件可跳转。")
+    : !found && id !== "pipeline" ? t("The paper's figure does not draw this topic. Open Course Model to see where it fits.", "论文的图没有画出本章内容，请切换到“本课模型”查看它的位置。")
+    : t("Read from bottom to top. Numbers match the chapters. The course computes a decoder only, without the encoder or cross-attention, and normalizes before each sublayer.", "从下往上看，编号对应章节。本课只计算解码器，没有编码器和交叉注意力，并在每个子层之前做归一化。");
 }
 
 function renderPage() {
@@ -164,6 +168,12 @@ $("controls").addEventListener("change",event => {
   renderLab(true);
 });
 window.addEventListener("hashchange",renderPage);
+$("map-views").addEventListener("click",event => {
+  const button = event.target.closest("[data-map]");
+  if (!button) return;
+  mapView = button.dataset.map;
+  renderLab(true);
+});
 const wide = window.matchMedia("(min-width: 1280px)");
 const fitMap = () => { $("map").open = wide.matches; };
 wide.addEventListener("change",fitMap);
