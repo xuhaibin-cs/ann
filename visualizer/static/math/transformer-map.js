@@ -6,25 +6,29 @@ import { paperDrawing } from "./transformer-paper.js";
 const X = 62, W = 190, MID = X + W / 2, STEP = 36, H = 25;
 const line = (d, className = "", chapters = "") => `<path class="wire ${className}" data-chapters="${chapters}" d="${d}"/>`;
 
-function parts({ position, norm, activation, causal }) {
+function parts({ position, norm, activation, causal, scale, attentionTemperature }) {
   const normName = norm === "rms" ? "RMSNorm" : "LayerNorm";
   const absolute = position === "absolute";
+  const scoreLabel = scale ? t("Scores Q̂K̂ᵀ/√dₕ", "分数 Q̂K̂ᵀ/√dₕ") : t("Scores Q̂K̂ᵀ", "分数 Q̂K̂ᵀ");
+  const attentionLabel = attentionTemperature === 1
+    ? t("Softmax → A, then AV", "Softmax → A，再算 AV")
+    : t("÷ τ_att → Softmax → AV", "÷ τ_att → Softmax → AV");
   return [
     { chapter: "embedding", name: t("Token IDs", "Token 编号"), shape: "T", plain: true },
     { chapter: "embedding", name: t("Embedding lookup E", "嵌入查表 E"), shape: "T×d" },
     ...(position === "rope" ? [] : [{ chapter: "position", name: absolute ? t("+ Sinusoids", "+ 正弦位置编码") : t("No position encoding", "无位置编码"), shape: absolute ? "T×d" : "", off: !absolute }]),
     { chapter: "norm", name: normName, shape: "T×d", mark: "block" },
     { chapter: "projections", name: t("Q, K, V projections", "Q、K、V 投影"), shape: "T×dₕ", mark: "heads", also: "heads" },
-    ...(position === "rope" ? [{ chapter: "position", name: t("RoPE rotates Q, K", "RoPE 旋转 Q、K"), shape: "T×dₕ" }] : []),
-    { chapter: "attention", name: t("Scores QKᵀ/√dₕ", "分数 QKᵀ/√dₕ"), shape: "T×T", also: "cost" },
+    { chapter: "position", name: position === "rope" ? t("RoPE → Q̂, K̂", "RoPE → Q̂、K̂") : "Q̂ = Q, K̂ = K", shape: "T×dₕ" },
+    { chapter: "attention", name: scoreLabel, shape: "T×T", also: "cost" },
     { chapter: "mask", name: causal ? t("Causal mask + M", "因果掩码 + M") : t("No mask (bidirectional)", "无掩码（双向）"), shape: "T×T", off: !causal },
-    { chapter: "attention", name: t("Softmax → A, then AV", "Softmax → A，再算 AV"), shape: "T×dₕ", mark: "headsEnd" },
+    { chapter: "attention", name: attentionLabel, shape: "T×dₕ", mark: "headsEnd" },
     { chapter: "heads", name: t("Concat heads · WO", "拼接各头 · WO"), shape: "T×d" },
     { chapter: "norm", add: true, name: t("Add residual", "残差相加") },
     { chapter: "norm", name: normName, shape: "T×d" },
     { chapter: "ffn", name: `FFN · ${activation === "relu" ? "ReLU" : "SwiGLU"}`, shape: "T×d" },
     { chapter: "norm", add: true, name: t("Add residual", "残差相加"), mark: "blockEnd" },
-    { chapter: "norm", name: normName, shape: "T×d" },
+    { chapter: "norm", name: t("Final norm → H", "最终归一化 → H"), shape: "T×d" },
     { chapter: "loss", name: t("Output projection WU", "输出投影 WU"), shape: "T×V", also: "gradient" },
     { chapter: "loss", name: t("Softmax → p", "Softmax → p"), shape: "T×V", also: "generation" },
   ];
@@ -74,7 +78,7 @@ function courseDrawing(number, settings, chapters) {
   wires.push(line(`M${X + W} ${at.cache}H261`, "dashed", "cost"));
 
   const top = 6 + H / 2, low = end + H / 2;
-  const back = link("gradient", "", t("Gradients flow backward", "梯度反向传播"), `<path class="wire hit" d="M${X} ${low}H18V${top + STEP}H${X}"/><path class="wire dashed" marker-end="url(#map-arrow)" d="M${X} ${low}H18V${top + STEP}H${X - 3}"/><text class="side turned" transform="translate(12 ${(top + low) / 2}) rotate(-90)">${number("gradient")} ${t("Gradients", "梯度")}</text>`);
+  const back = link("gradient", "", t("Full-model backpropagation path (conceptual)", "全模型反向传播路径示意"), `<path class="wire hit" d="M${X} ${low}H18V${top + STEP}H${X}"/><path class="wire dashed" marker-end="url(#map-arrow)" d="M${X} ${low}H18V${top + STEP}H${X - 3}"/><text class="side turned" transform="translate(12 ${(top + low) / 2}) rotate(-90)">${number("gradient")} ${t("Backpropagation (concept)", "反向传播示意")}</text>`);
   const loop = link("generation", "", t("Append the sampled token and predict again", "把采样的 token 接到末尾，再次预测"), `<path class="wire hit" d="M${X + W} ${low}H334V${top}H${X + W}"/><path class="wire dashed" marker-end="url(#map-arrow)" d="M${X + W} ${low}H334V${top}H${X + W + 3}"/><text class="side turned" transform="translate(346 ${(top + low) / 2}) rotate(-90)">${number("generation")} ${t("Append the new token", "接上新 token")}</text>`);
   const frame = (x, from, to, width, text, id) => `<g class="frame" data-chapters="${id}"><rect x="${x}" y="${from}" width="${width}" height="${to - from}" rx="8"/><text class="side" x="${x + width - 7}" y="${from + 12}" text-anchor="end">${text}</text></g>`;
 
