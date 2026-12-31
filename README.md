@@ -42,7 +42,7 @@ bash scripts/run_macos.sh
 ## Transformer Mathematics Course
 
 Open [Transformer Mathematics](http://127.0.0.1:8765/math/index.html) from the lab's
-**Transformer Math Course** link. The 13 chapters use fixed teaching weights and browser
+**Transformer Math Course** link. The 13 chapters use selectable initialization presets and browser
 calculations to explain embeddings, positional encoding, attention, normalization,
 FFNs, loss, gradients, sampling, and KV cache size.
 
@@ -55,8 +55,12 @@ diagram has two views:
 - **Course Model** shows the decoder that the examples compute. It follows your
   choices of position encoding, normalization, activation, and mask.
 
-The course decoder has two layers and uses RoPE, RMSNorm, and SwiGLU by default. The Model Lab's NumPy GPT uses learned position embeddings,
-LayerNorm, and GELU.
+The course decoder has two layers and uses RoPE, RMSNorm, and SwiGLU by default.
+The default initialization uses full-rank matrices drawn with seed 101. **Low-rank
+bottleneck** reproduces the original sinusoidal weights. Chapters 01 and 12 fit
+only the selected preset's vocabulary projection on the toy corpus with shuffle
+seed 42. The Model Lab's NumPy GPT uses learned position embeddings, LayerNorm,
+and GELU.
 
 The course links to the decoder's **Inspect & Generate** and **Training & Loss** views for end-to-end experiments.
 
@@ -67,6 +71,20 @@ preference applies to both pages.
 The course can be served statically from `visualizer/static/`, including the
 shared `core/language.js` module. The lab links require the MiniANN Python
 server to run model experiments.
+
+Run the course mathematics checks with Node.js 22. For the DOM checks, keep the
+local course server running and set its origin with `MINIANN_TEST_URL` if it uses
+a port other than 8765. The DOM checks use LinkeDOM and run separately from Python tests.
+The [controlled initialization study](docs/transformer-initialization-study.md)
+compares shared rank-2, independent rank-2, and full-rank weights with a common
+initial output projection.
+
+```bash
+node --test tests/transformer_course_math.mjs
+miniann_dom_deps=$(mktemp -d)
+npm install --prefix "$miniann_dom_deps" --no-audit --no-fund linkedom@0.18.15
+NODE_PATH="$miniann_dom_deps/node_modules" node --experimental-vm-modules tests/transformer_course_dom.mjs
+```
 
 ## Progressive Learning Path
 

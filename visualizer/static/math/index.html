@@ -49,10 +49,12 @@
       <div class="experiment">
         <div class="experiment-top">
           <h3 data-zh="计算工作台">Interactive Exercise</h3>
+          <label><span data-zh="初始化预设">Initialization preset</span> <select id="preset"></select></label>
           <label><span data-zh="示例序列">Example sequence</span> <select id="example"></select></label>
         </div>
         <div id="tokens" class="tokens" aria-label="Choose a query token" data-zh-label="选择查询 token"></div>
         <div class="controls" id="controls"></div>
+        <p id="decoder-visibility" hidden></p>
         <div id="visual" class="visual" aria-live="polite"></div>
         <p class="lab-link"><a id="related-lab" href="../index.html?view=transformer" data-zh="在模型实验室查看 Transformer →">Inspect the Transformer in the lab →</a></p>
       </div>
